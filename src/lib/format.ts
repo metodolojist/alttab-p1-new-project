@@ -15,3 +15,15 @@ export function formatTime(timestamp: string): string {
     timeZone: "Europe/Istanbul",
   });
 }
+
+// "2026-05-20" → { day: "20", month: "May" } (kartlardaki tarih rozeti için)
+export function formatDateParts(date: string): { day: string; month: string } {
+  const value = new Date(date);
+  return {
+    day: value.toLocaleDateString("tr-TR", { day: "numeric", timeZone: "UTC" }),
+    month: value.toLocaleDateString("tr-TR", {
+      month: "short",
+      timeZone: "UTC",
+    }),
+  };
+}
