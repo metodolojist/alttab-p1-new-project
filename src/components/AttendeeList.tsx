@@ -10,7 +10,7 @@ export function AttendeeList({
   registrations: Registration[];
 }) {
   if (registrations.length === 0) {
-    return <p className="muted">Henüz kayıtlı katılımcı yok.</p>;
+    return <p className="muted empty-state">Henüz kayıtlı katılımcı yok.</p>;
   }
 
   return (
@@ -29,7 +29,7 @@ export function AttendeeList({
             <tr key={registration.id}>
               <td>{registration.fullName}</td>
               <td>{registration.email}</td>
-              <td>
+              <td className="cell-nowrap">
                 <CheckInCell registration={registration} />
               </td>
               <td>
@@ -45,11 +45,12 @@ export function AttendeeList({
 
 function CheckInCell({ registration }: { registration: Registration }) {
   const { id, eventId, checkedInAt } = registration;
-  if (checkedInAt) return formatTime(checkedInAt);
+  if (checkedInAt)
+    return <span className="badge">{formatTime(checkedInAt)}</span>;
 
   return (
     <form action={checkInAction.bind(null, eventId, id)}>
-      <button className="button">Check-in yap</button>
+      <button className="button button-small">Check-in yap</button>
     </form>
   );
 }
@@ -60,7 +61,7 @@ function CancelCell({ registration }: { registration: Registration }) {
 
   return (
     <form action={cancelRegistrationAction.bind(null, eventId, id)}>
-      <button className="button button-danger">İptal et</button>
+      <button className="button button-small button-danger">İptal et</button>
     </form>
   );
 }
