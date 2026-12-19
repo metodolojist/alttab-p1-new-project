@@ -4,6 +4,7 @@ import { validateEvent, validateRegistration } from "@/lib/validation";
 import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
+const DESCRIPTION_ERROR = "Açıklama en fazla 500 karakter olabilir.";
 
 function eventErrors(fields: Record<string, unknown>): string[] {
   const result = validateEvent({ ...validEvent, ...fields });
@@ -17,7 +18,28 @@ function registrationErrors(fields: Record<string, unknown>): string[] {
 
 describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
-    expect(validateEvent(validEvent)).toEqual({ ok: true, value: validEvent });
+    expect(validateEvent(validEvent)).toEqual({
+      ok: true,
+      value: { ...validEvent, description: "" },
+    });
+  });
+
+  test("açıklama verilirse boşlukları silinerek kabul edilir", () => {
+    const result = validateEvent({ ...validEvent, description: "  İçerik  " });
+    expect(result).toMatchObject({
+      ok: true,
+      value: { description: "İçerik" },
+    });
+  });
+
+  test("açıklama 500 karakter olabilir", () => {
+    expect(eventErrors({ description: "a".repeat(500) })).toEqual([]);
+  });
+
+  test("500 karakterden uzun açıklama reddedilir", () => {
+    expect(eventErrors({ description: "a".repeat(501) })).toEqual([
+      DESCRIPTION_ERROR,
+    ]);
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
