@@ -1,12 +1,18 @@
 // Doğrulama kurallarının testleri.
 import { describe, expect, test } from "vitest";
-import { validateEvent, validateRegistration } from "@/lib/validation";
+import {
+  todayDate,
+  validateEvent,
+  validateRegistration,
+} from "@/lib/validation";
 import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
+const PAST_DATE_ERROR = "Etkinlik tarihi bugünden önce olamaz.";
+const TODAY = "2030-05-20";
 
 function eventErrors(fields: Record<string, unknown>): string[] {
-  const result = validateEvent({ ...validEvent, ...fields });
+  const result = validateEvent({ ...validEvent, ...fields }, TODAY);
   return result.ok ? [] : result.errors;
 }
 
@@ -17,16 +23,19 @@ function registrationErrors(fields: Record<string, unknown>): string[] {
 
 describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
-    expect(validateEvent(validEvent)).toEqual({ ok: true, value: validEvent });
+    expect(validateEvent(validEvent, TODAY)).toEqual({
+      ok: true,
+      value: validEvent,
+    });
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
-    const result = validateEvent({ ...validEvent, capacity: "25" });
+    const result = validateEvent({ ...validEvent, capacity: "25" }, TODAY);
     expect(result).toMatchObject({ ok: true, value: { capacity: 25 } });
   });
 
   test("başlığın başındaki ve sonundaki boşluklar silinir", () => {
-    const result = validateEvent({ ...validEvent, title: "  Atölye  " });
+    const result = validateEvent({ ...validEvent, title: "  Atölye  " }, TODAY);
     expect(result).toMatchObject({ ok: true, value: { title: "Atölye" } });
   });
 
@@ -44,6 +53,32 @@ describe("etkinlik doğrulama", () => {
       expect(eventErrors({ date })).toEqual(["Geçerli bir tarih girin."]);
     },
   );
+
+  test.each(["2030-05-19", "2029-12-31", "2000-01-01"])(
+    "bugünden önceki tarih reddedilir: %j",
+    (date) => {
+      expect(eventErrors({ date })).toEqual([PAST_DATE_ERROR]);
+    },
+  );
+
+  test.each([TODAY, "2030-05-21", "2031-01-01"])(
+    "bugün ve sonraki tarih kabul edilir: %j",
+    (date) => {
+      expect(eventErrors({ date })).toEqual([]);
+    },
+  );
+
+  test("geçmiş tarih diğer hatalarla birlikte döner", () => {
+    expect(eventErrors({ title: "", date: "2020-01-01" })).toEqual([
+      "Başlık boş olamaz.",
+      PAST_DATE_ERROR,
+    ]);
+  });
+
+  test("bugün Türkiye saatine göre hesaplanır", () => {
+    expect(todayDate(new Date("2030-05-19T21:30:00Z"))).toBe("2030-05-20");
+    expect(todayDate(new Date("2030-05-20T20:59:00Z"))).toBe("2030-05-20");
+  });
 
   test("kontenjan 1 olabilir", () => {
     expect(eventErrors({ capacity: 1 })).toEqual([]);

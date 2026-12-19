@@ -51,6 +51,16 @@ describe("/api/events", () => {
     });
   });
 
+  test("POST geçmiş tarihte 400 ve hata mesajı döndürür", async () => {
+    const body = JSON.stringify({ ...validEvent, date: "2000-01-01" });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
+  });
+
   test.each(["bu json değil", "null"])(
     "POST bozuk gövdede 400 döndürür: %j",
     async (body) => {

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   cancelRegistration,
   checkIn,
+  createEvent,
   getEventDetail,
   listEvents,
   registerAttendee,
@@ -13,6 +14,7 @@ import {
   unwrap,
   setupTemporaryDatabase,
   validAttendee,
+  validEvent,
 } from "./helpers";
 
 setupTemporaryDatabase();
@@ -28,6 +30,19 @@ describe("etkinlikler", () => {
 
     const titles = listEvents().map((event) => event.title);
     expect(titles).toEqual(["Önceki", "Sonraki"]);
+  });
+
+  test("geçmiş tarihli etkinlik oluşturulmaz", () => {
+    expect(createEvent({ ...validEvent, date: "2029-12-31" })).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
+    expect(listEvents()).toEqual([]);
+  });
+
+  test("bugünün tarihiyle etkinlik oluşturulur", () => {
+    expect(createEvent({ ...validEvent, date: "2030-01-01" }).ok).toBe(true);
   });
 
   test("listede her etkinliğin kendi kayıt sayısı görünür", () => {
