@@ -54,6 +54,7 @@ Bir istek şu yolu izler: **sayfa, form veya API → `services.ts` → `reposito
 | `GET /api/events/[id]`                  | Etkinlik, katılımcılar ve özet |
 | `POST /api/events/[id]/registrations`   | Katılımcı kaydeder             |
 | `POST /api/registrations/[id]/check-in` | Check-in yapar                 |
+| `DELETE /api/registrations/[id]`        | Kaydı iptal eder               |
 
 Hatalar `{ "errors": ["..."] }` biçiminde döner.
 
