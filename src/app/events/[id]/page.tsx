@@ -24,6 +24,7 @@ export default async function EventDetailPage({ params }: Props) {
         {formatDate(event.date)} · {event.location} · Kontenjan:{" "}
         {event.capacity}
       </p>
+      {event.description && <p className="description">{event.description}</p>}
       <SummaryCard summary={summary} />
 
       <h2>Katılımcı kaydı</h2>
