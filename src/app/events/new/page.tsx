@@ -4,8 +4,12 @@ import { EventForm } from "@/components/EventForm";
 export default function NewEventPage() {
   return (
     <>
-      <h1>Yeni etkinlik</h1>
-      <EventForm />
+      <div className="page-header">
+        <h1>Yeni etkinlik</h1>
+      </div>
+      <div className="card">
+        <EventForm />
+      </div>
     </>
   );
 }

@@ -10,9 +10,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1>Etkinlikler</h1>
+      <div className="page-header">
+        <h1>Etkinlikler</h1>
+        <p className="muted">Yaklaşan etkinlikler tarihe göre sıralı.</p>
+      </div>
       {events.length === 0 ? (
-        <p className="muted">Henüz etkinlik yok.</p>
+        <p className="muted empty-state">Henüz etkinlik yok.</p>
       ) : (
         <div className="table-wrapper">
           <table>
@@ -30,9 +33,9 @@ export default async function HomePage() {
                   <td>
                     <Link href={`/events/${event.id}`}>{event.title}</Link>
                   </td>
-                  <td>{formatDate(event.date)}</td>
+                  <td className="cell-nowrap">{formatDate(event.date)}</td>
                   <td>{event.location}</td>
-                  <td>
+                  <td className="cell-nowrap">
                     {event.registeredCount} / {event.capacity}
                   </td>
                 </tr>
