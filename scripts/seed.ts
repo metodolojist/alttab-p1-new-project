@@ -3,6 +3,7 @@ import { closeDb } from "@/lib/db";
 import { clearAllData } from "@/lib/repository";
 import { checkIn, createEvent, registerAttendee } from "@/lib/services";
 import type { Result } from "@/lib/types";
+import { todayDate } from "@/lib/validation";
 
 const EVENTS = [
   {
@@ -10,6 +11,8 @@ const EVENTS = [
     inDays: 0,
     location: "İstanbul",
     capacity: 20,
+    description:
+      "Büyük dil modelleriyle uygulamalı çalışma. Kendi bilgisayarınızı getirin.",
     registered: 12,
     checkedIn: 5,
   },
@@ -26,6 +29,8 @@ const EVENTS = [
     inDays: 14,
     location: "İzmir",
     capacity: 30,
+    description:
+      "Veri temizleme, görselleştirme ve temel modelleme üzerine bir seminer.",
     registered: 11,
     checkedIn: 0,
   },
@@ -70,7 +75,7 @@ function createAttendee(index: number) {
 }
 
 function dateAfterDays(days: number): string {
-  const date = new Date();
+  const date = new Date(`${todayDate()}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }

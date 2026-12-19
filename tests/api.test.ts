@@ -38,7 +38,31 @@ describe("/api/events", () => {
     const response = await postEvent(postRequest(JSON.stringify(validEvent)));
 
     expect(response.status).toBe(201);
-    expect(await response.json()).toMatchObject(validEvent);
+    expect(await response.json()).toMatchObject({
+      ...validEvent,
+      description: "",
+    });
+  });
+
+  test("POST açıklamayı kaydeder ve yanıtta döndürür", async () => {
+    const body = JSON.stringify({ ...validEvent, description: "İçerik" });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ description: "İçerik" });
+  });
+
+  test("POST 500 karakterden uzun açıklamada 400 döndürür", async () => {
+    const body = JSON.stringify({
+      ...validEvent,
+      description: "a".repeat(501),
+    });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      errors: ["Açıklama en fazla 500 karakter olabilir."],
+    });
   });
 
   test("POST geçersiz kontenjanda 400 ve hata mesajı döndürür", async () => {
@@ -48,6 +72,16 @@ describe("/api/events", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
       errors: ["Kontenjan 1 veya daha büyük bir tam sayı olmalı."],
+    });
+  });
+
+  test("POST geçmiş tarihte 400 ve hata mesajı döndürür", async () => {
+    const body = JSON.stringify({ ...validEvent, date: "2000-01-01" });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
     });
   });
 

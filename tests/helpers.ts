@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { closeDb } from "@/lib/db";
 import { createEvent, registerAttendee } from "@/lib/services";
 import type { Event, Registration, Result } from "@/lib/types";
@@ -19,22 +19,30 @@ export const validAttendee = {
   email: "deneme@example.com",
 };
 
+// Testlerde "bugün" sabittir; örnek tarihler zamanla geçmişte kalmaz.
+export const FIXED_NOW = new Date("2030-01-01T09:00:00Z");
+
 // Her testten önce boş bir veritabanı hazırlar, testten sonra siler.
 export function setupTemporaryDatabase() {
   let folder: string;
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(FIXED_NOW);
     folder = mkdtempSync(join(tmpdir(), "etkinlik-kayit-"));
     process.env.DATABASE_PATH = join(folder, "test.db");
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     closeDb();
     rmSync(folder, { recursive: true });
   });
 }
 
-export function addEvent(fields: Partial<typeof validEvent> = {}): Event {
+export function addEvent(
+  fields: Partial<typeof validEvent & { description: string }> = {},
+): Event {
   return unwrap(createEvent({ ...validEvent, ...fields }));
 }
 
