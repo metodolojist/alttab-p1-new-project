@@ -4,7 +4,7 @@ import { AttendeeList } from "@/components/AttendeeList";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { SummaryCard } from "@/components/SummaryCard";
 import { formatDate } from "@/lib/format";
-import { getEventDetail } from "@/lib/services";
+import { CAPACITY_FULL_MESSAGE, getEventDetail } from "@/lib/services";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -30,7 +30,7 @@ export default async function EventDetailPage({ params }: Props) {
       {summary.available > 0 ? (
         <RegistrationForm eventId={event.id} />
       ) : (
-        <p className="notice">Kontenjan doldu</p>
+        <p className="notice">{CAPACITY_FULL_MESSAGE}</p>
       )}
 
       <h2>Katılımcılar</h2>
