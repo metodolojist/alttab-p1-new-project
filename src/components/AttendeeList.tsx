@@ -1,5 +1,6 @@
-// Katılımcı tablosu: her satırda check-in butonu veya check-in saati bulunur.
-import { checkInAction } from "@/app/actions";
+// Katılımcı tablosu: her satırda check-in butonu veya check-in saati bulunur;
+// check-in yapılmamış satırlarda kaydı iptal etme butonu da vardır.
+import { cancelRegistrationAction, checkInAction } from "@/app/actions";
 import { formatTime } from "@/lib/format";
 import type { Registration } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export function AttendeeList({
             <th>Ad soyad</th>
             <th>E-posta</th>
             <th>Check-in</th>
+            <th>İptal</th>
           </tr>
         </thead>
         <tbody>
@@ -29,6 +31,9 @@ export function AttendeeList({
               <td>{registration.email}</td>
               <td>
                 <CheckInCell registration={registration} />
+              </td>
+              <td>
+                <CancelCell registration={registration} />
               </td>
             </tr>
           ))}
@@ -45,6 +50,17 @@ function CheckInCell({ registration }: { registration: Registration }) {
   return (
     <form action={checkInAction.bind(null, eventId, id)}>
       <button className="button">Check-in yap</button>
+    </form>
+  );
+}
+
+function CancelCell({ registration }: { registration: Registration }) {
+  const { id, eventId, checkedInAt } = registration;
+  if (checkedInAt) return null;
+
+  return (
+    <form action={cancelRegistrationAction.bind(null, eventId, id)}>
+      <button className="button button-danger">İptal et</button>
     </form>
   );
 }
