@@ -11,6 +11,8 @@ const EVENTS = [
     inDays: 0,
     location: "İstanbul",
     capacity: 20,
+    description:
+      "Büyük dil modelleriyle uygulamalı çalışma. Kendi bilgisayarınızı getirin.",
     registered: 12,
     checkedIn: 5,
   },
@@ -27,6 +29,8 @@ const EVENTS = [
     inDays: 14,
     location: "İzmir",
     capacity: 30,
+    description:
+      "Veri temizleme, görselleştirme ve temel modelleme üzerine bir seminer.",
     registered: 11,
     checkedIn: 0,
   },

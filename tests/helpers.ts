@@ -40,7 +40,9 @@ export function setupTemporaryDatabase() {
   });
 }
 
-export function addEvent(fields: Partial<typeof validEvent> = {}): Event {
+export function addEvent(
+  fields: Partial<typeof validEvent & { description: string }> = {},
+): Event {
   return unwrap(createEvent({ ...validEvent, ...fields }));
 }
 
