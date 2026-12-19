@@ -82,6 +82,15 @@ main {
   background: var(--primary-dark);
 }
 
+.button-danger {
+  background: var(--error);
+}
+
+.button-danger:hover {
+  background: var(--error);
+  opacity: 0.85;
+}
+
 .button:disabled {
   opacity: 0.6;
   cursor: default;
