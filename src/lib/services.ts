@@ -1,4 +1,4 @@
-// İş kuralları: etkinlik oluşturma, kontenjan kontrolü ve check-in.
+// İş kuralları: etkinlik oluşturma, kontenjan kontrolü, check-in ve kayıt iptali.
 import * as repository from "./repository";
 import type {
   Event,
@@ -57,6 +57,20 @@ export function checkIn(registrationId: number): Result<Registration> {
   if (registration.checkedInAt) return conflict("Check-in zaten yapılmış.");
 
   return { ok: true, value: repository.markCheckedIn(registrationId) };
+}
+
+// Kaydı kalıcı olarak siler; check-in yapılmış kayıt iptal edilemez.
+export function cancelRegistration(
+  registrationId: number,
+): Result<Registration> {
+  const registration = repository.findRegistrationById(registrationId);
+  if (!registration) return notFound("Kayıt bulunamadı.");
+  if (registration.checkedInAt) {
+    return conflict("Check-in yapılmış kayıt iptal edilemez.");
+  }
+
+  repository.deleteRegistration(registrationId);
+  return { ok: true, value: registration };
 }
 
 function summarize(event: Event, registrations: Registration[]): EventSummary {
